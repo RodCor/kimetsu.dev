@@ -153,7 +153,9 @@ export function QuickStart() {
                 ? "Requires Rust 1.91 or newer. Includes peer networking and all listed host integrations."
                 : "Requires Node.js and npm. No Rust toolchain needed; peer networking is included."}{" "}
               Starts with keyword retrieval, with no model download.{" "}
-              <Link
+              {/* Use document navigation so Back also restores the homepage
+                  after arriving here through its native #get-started link. */}
+              <a
                 href={
                   installer === "cargo"
                     ? "/docs/install#cargo"
@@ -162,7 +164,7 @@ export function QuickStart() {
                 className="km-text-link"
               >
                 Enable local semantic search
-              </Link>
+              </a>
               {installer === "cargo" ? " with an embeddings build." : "."}
             </p>
             <p aria-live="polite" role="status">
