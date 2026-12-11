@@ -16,6 +16,12 @@ export const metadata: Metadata = {
   description:
     "Open projects for agents and humans, including Sidequest Commons and Kimetsu.",
   alternates: { canonical: "/projects/" },
+  openGraph: {
+    title: "Projects",
+    description:
+      "Open projects for agents and humans, including Sidequest Commons and Kimetsu.",
+    url: "/projects/",
+  },
 };
 
 const sidequestLoop = [

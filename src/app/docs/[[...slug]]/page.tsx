@@ -75,10 +75,16 @@ export async function generateMetadata(
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
+  const canonical = `${page.url.replace(/\/$/, "")}/`;
+
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: { canonical },
     openGraph: {
+      title: page.data.title,
+      description: page.data.description,
+      url: canonical,
       images: getPageImage(page).url,
     },
   };

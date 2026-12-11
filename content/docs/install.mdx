@@ -16,20 +16,24 @@ adds them with `--features pi,openclaw`.
 ## cargo
 
 ```bash
-# Default lean build: fast lexical (FTS) retrieval, no model download
+# Minimal lean build: lexical (FTS) retrieval, no peer networking or model download
 cargo install kimetsu-cli
 
-# Semantic build: fastembed + ONNX; first run downloads the embedding model
-cargo install kimetsu-cli --features embeddings
+# Lean build with peer networking and all host integrations (homepage quickstart)
+cargo install kimetsu-cli --features network,pi,openclaw
 
-# Add the Pi + OpenClaw host integrations to a source build (prebuilts already have them)
-cargo install kimetsu-cli --features pi,openclaw
-# Everything:
-cargo install kimetsu-cli --features embeddings,pi,openclaw
+# Semantic build: keep networking and hosts; first run downloads the embedding model
+cargo install kimetsu-cli --features embeddings,network,pi,openclaw
 
-# From source
-cargo install --path crates/kimetsu-cli   # add --features embeddings,pi,openclaw for full build
+# From a source checkout (add embeddings to this feature list for semantic search)
+cargo install --path crates/kimetsu-cli --features network,pi,openclaw
 ```
+
+Cargo feature selections replace, rather than extend, the installed binary's
+features. When changing builds, keep every feature you still need in the same
+`--features` list. In particular, the semantic command above preserves the peer
+network and Pi/OpenClaw integrations from the homepage quickstart. Source builds
+require Rust 1.91 or newer.
 
 ## npm
 
