@@ -92,6 +92,7 @@ export function QuickStart() {
             <select
               id="setup-installer"
               name="installer"
+              autoComplete="off"
               value={installer}
               onChange={(event) => {
                 setInstaller(event.target.value);
@@ -117,6 +118,7 @@ export function QuickStart() {
               <select
                 id="setup-host"
                 name="host"
+                autoComplete="off"
                 value={host}
                 onChange={(event) => {
                   setHost(event.target.value);
