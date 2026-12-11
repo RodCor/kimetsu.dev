@@ -384,6 +384,41 @@ function a2aMessage(text, version) {
   };
 }
 
+async function readLimitedBody(message, limit) {
+  const stream = message.body;
+  if (Number(message.headers.get("content-length")) > limit) {
+    void stream?.cancel().catch(() => {});
+    return null;
+  }
+  if (!stream) return new Uint8Array();
+
+  const reader = stream.getReader();
+  let bytes = new Uint8Array();
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return bytes.subarray(0, length);
+      const nextLength = length + value.byteLength;
+      if (nextLength > limit) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      if (bytes.byteLength < nextLength) {
+        const larger = new Uint8Array(
+          Math.min(limit, Math.max(nextLength, bytes.byteLength * 2)),
+        );
+        larger.set(bytes);
+        bytes = larger;
+      }
+      bytes.set(value, length);
+      length = nextLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function parseA2aBody(request) {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
   if (!contentType.startsWith("application/json")) {
@@ -397,18 +432,8 @@ async function parseA2aBody(request) {
     };
   }
 
-  const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (
-    Number.isFinite(declaredLength) &&
-    declaredLength > MAX_A2A_REQUEST_BYTES
-  ) {
-    return {
-      response: jsonRpcError(null, -32600, "Request body is too large.", 413),
-    };
-  }
-
-  const bytes = await request.arrayBuffer();
-  if (bytes.byteLength > MAX_A2A_REQUEST_BYTES) {
+  const bytes = await readLimitedBody(request, MAX_A2A_REQUEST_BYTES);
+  if (bytes === null) {
     return {
       response: jsonRpcError(null, -32600, "Request body is too large.", 413),
     };
@@ -524,17 +549,8 @@ async function proxyPublicJson(upstream, fetchImpl) {
     );
   }
 
-  const declaredLength = Number(response.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declaredLength) && declaredLength > MAX_UPSTREAM_BYTES) {
-    return error(
-      "upstream_too_large",
-      "The public upstream response exceeded the size limit.",
-      502,
-    );
-  }
-
-  const bytes = await response.arrayBuffer();
-  if (bytes.byteLength > MAX_UPSTREAM_BYTES) {
+  const bytes = await readLimitedBody(response, MAX_UPSTREAM_BYTES);
+  if (bytes === null) {
     return error(
       "upstream_too_large",
       "The public upstream response exceeded the size limit.",

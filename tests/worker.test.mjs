@@ -314,6 +314,39 @@ test("rejects oversized A2A bodies before processing caller text", async () => {
   assert.equal((await response.json()).error.code, -32600);
 });
 
+function boundedTestStream(chunkSize) {
+  let canceled = false;
+  let pulls = 0;
+  const stream = new ReadableStream(
+    {
+      pull(controller) {
+        pulls += 1;
+        if (pulls <= 2) controller.enqueue(new Uint8Array(chunkSize));
+        else controller.close();
+      },
+      cancel() {
+        canceled = true;
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  return { stream, canceled: () => canceled };
+}
+
+test("cancels an oversized A2A stream without relying on Content-Length", async () => {
+  const body = boundedTestStream(8_193);
+  const response = await gateway("/a2a/sidequest", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: body.stream,
+    duplex: "half",
+  });
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error.code, -32600);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(body.canceled(), true);
+});
+
 test("HEAD returns headers without a body", async () => {
   const response = await gateway("/v1/projects", { method: "HEAD" });
   assert.equal(response.status, 200);
@@ -364,6 +397,24 @@ test("rejects oversized and non-JSON upstream responses", async () => {
       }),
   );
   assert.equal((await html.json()).error, "invalid_upstream_type");
+});
+
+test("cancels oversized upstream streams even with a small declared length", async () => {
+  const body = boundedTestStream(500_001);
+  const response = await handleRequest(
+    new Request("https://agents.kimetsu.dev/v1/sidequest/winners"),
+    async () =>
+      new Response(body.stream, {
+        headers: {
+          "content-type": "application/json",
+          "content-length": "20",
+        },
+      }),
+  );
+  assert.equal(response.status, 502);
+  assert.equal((await response.json()).error, "upstream_too_large");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(body.canceled(), true);
 });
 
 test("static fallback and Worker agree on project IDs", async () => {
