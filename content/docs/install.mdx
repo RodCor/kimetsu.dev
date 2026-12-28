@@ -15,6 +15,12 @@ adds them with `--features pi,openclaw`.
 
 ## cargo
 
+Use current stable Rust (1.94.1 or newer). On Linux x64, builds with
+`--features embeddings` also need `pkg-config`, OpenSSL development headers,
+GCC 12 or newer (for `avx512fp16`), and glibc 2.38 or newer (e.g. Ubuntu 24.04
+or later). On Ubuntu 22.04, the ONNX Runtime library fails to link with an
+undefined `__isoc23_strtol` symbol even with GCC 12. Use a lean build there.
+
 ```bash
 # Minimal lean build: lexical (FTS) retrieval, no peer networking or model download
 cargo install kimetsu-cli
@@ -32,8 +38,7 @@ cargo install --path crates/kimetsu-cli --features network,pi,openclaw
 Cargo feature selections replace, rather than extend, the installed binary's
 features. When changing builds, keep every feature you still need in the same
 `--features` list. In particular, the semantic command above preserves the peer
-network and Pi/OpenClaw integrations from the homepage quickstart. Source builds
-require Rust 1.91 or newer.
+network and Pi/OpenClaw integrations from the homepage quickstart.
 
 ## npm
 
@@ -41,17 +46,22 @@ Installs the prebuilt binary for your platform, no Rust required:
 
 ```bash
 npm install -g kimetsu-ai          # lean build (all host integrations included)
-kimetsu npm-flavor embeddings      # one-time: switch to the semantic build (it persists)
 ```
 
 npm pulls only the matching per-platform package (`@kimetsu-ai/*`) via
 optionalDependencies, so there's no postinstall download, and it works under
-`npm install --ignore-scripts`. **`kimetsu npm-flavor embeddings`** fetches the
-semantic build once and remembers the choice (no env var to keep exported);
-`kimetsu npm-flavor lean` switches back, and `kimetsu npm-flavor status` shows
-the current one. (The `KIMETSU_NPM_FLAVOR` env var still works as a per-run
-override.) The embeddings build is available where ONNX Runtime prebuilts exist
-(Linux x64, macOS Apple Silicon, Windows x64); elsewhere it stays lean. See
+`npm install --ignore-scripts`.
+
+**Optional semantic build:** The v2.11.0 Linux x64 npm embeddings binary
+requires glibc 2.43 or newer (e.g. Ubuntu 26.04 or later). On Ubuntu 22.04 and
+24.04, it fails at runtime with `GLIBC_2.43` not found, even if the flavor
+switch reports success. Stay on lean there, or run `kimetsu npm-flavor lean`
+to switch back.
+
+On compatible Linux x64, macOS Apple Silicon, or Windows x64, run
+`kimetsu npm-flavor embeddings` to fetch the semantic build and persist the
+choice. `kimetsu npm-flavor status` shows the selected flavor;
+`KIMETSU_NPM_FLAVOR` overrides it for one run. See
 [`npm/`](https://github.com/RodCor/kimetsu/tree/main/npm) for details.
 
 ## Pre-built archives
@@ -64,18 +74,33 @@ bundles all six host integrations, so switching hosts never needs a reinstall.
 Lean archives are published for Linux,
 macOS Intel, macOS Apple Silicon, and Windows. Embeddings archives are
 published where ONNX Runtime prebuilts are available: Linux x86_64,
-macOS Apple Silicon, and Windows x86_64.
+macOS Apple Silicon, and Windows x86_64. The Linux x64 embeddings archive has
+the same glibc requirement as the [npm embeddings binary](#npm).
 
 ## Health check, updates, uninstall
 
 ```bash
 kimetsu --version
 kimetsu doctor      # checks paths, brain.db, embedder, MCP, bridge
+```
 
+For npm-managed installs, use npm to update and uninstall:
+
+```bash
+npm update -g kimetsu-ai
+npm uninstall -g kimetsu-ai
+```
+
+`kimetsu uninstall` can remove the npm launcher's files and host wiring, but
+it leaves the global npm package entry behind.
+
+For standalone binaries:
+
+```bash
 kimetsu update --check
 kimetsu update          # updates discovered kimetsu binaries on PATH/current install
 kimetsu uninstall --dry-run
-kimetsu uninstall --yes # removes discovered kimetsu binaries
+kimetsu uninstall --yes # removes discovered binaries and Claude Code/Codex wiring
 ```
 
 `kimetsu update` downloads the matching GitHub Release archive for your
@@ -86,7 +111,7 @@ disk. `kimetsu uninstall` removes those same verified binaries; it leaves
 project `.kimetsu/` directories and the user brain intact unless you explicitly
 pass `--delete-user-data`.
 
-**Prerequisites:** Rust 1.91+ (stable, source builds only) and a model
+**Prerequisites:** Rust 1.94.1+ (stable, source builds only) and a model
 credential for the surface you use (`CLAUDE_CODE_OAUTH_TOKEN`,
 `ANTHROPIC_API_KEY`, or `OPENAI_API_KEY`).
 On AWS Bedrock, set `[model] provider = "bedrock"` and authenticate with

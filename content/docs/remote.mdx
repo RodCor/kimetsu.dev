@@ -18,6 +18,8 @@ across machines) shares one brain per repository, with no local checkout.
 > cargo install kimetsu-remote --features embeddings,tls,stores  # or from source
 > ```
 >
+> For the Cargo command, see the [source-build requirements](/docs/install#cargo).
+>
 > (or grab the standalone `kimetsu-remote` archive from a GitHub Release). The
 > `kimetsu plugin install --remote` *client* wiring is part of the normal
 > `kimetsu` binary, so no separate install is needed to point a host at a server.
@@ -100,7 +102,7 @@ require an explicit migration or a compatible backup.
 The separate `kimetsu-remote-lambda` binary uses the same authenticated router;
 build it with `lambda` and the selected storage feature. Lean builds keep
 serverless cold starts smaller; semantic builds retain the existing retrieval
-engine and add model-loading costs. DynamoDB builds currently need Rust 1.91.1+.
+engine and add model-loading costs. DynamoDB source builds need Rust 1.94.1+.
 See the [storage configuration and operational limits](https://github.com/RodCor/kimetsu/blob/main/docs/remote-storage.md)
 and [HTTP container / AWS SAM examples](https://github.com/RodCor/kimetsu/tree/main/deploy/remote-stateless).
 

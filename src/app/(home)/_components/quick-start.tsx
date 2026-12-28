@@ -152,7 +152,7 @@ export function QuickStart() {
           <div className="km-text-xs border-t border-fd-border px-5 py-3 leading-5 text-fd-muted-foreground">
             <p>
               {installer === "cargo"
-                ? "Requires Rust 1.91 or newer. Includes peer networking and all listed host integrations."
+                ? "Requires Rust 1.94.1 or newer. Includes peer networking and all listed host integrations."
                 : "Requires Node.js and npm. No Rust toolchain needed; peer networking is included."}{" "}
               Starts with keyword retrieval, with no model download.{" "}
               {/* Use document navigation so Back also restores the homepage
