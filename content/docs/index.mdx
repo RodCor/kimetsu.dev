@@ -15,7 +15,7 @@ description: "Coding agents are brilliant and forgetful."
 
 [![crates.io](https://img.shields.io/badge/crates.io-kimetsu--cli-orange)](https://crates.io/crates/kimetsu-cli)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
-[![rust](https://img.shields.io/badge/rust-1.91%2B-informational)](https://www.rust-lang.org)
+[![rust](https://img.shields.io/badge/rust-1.94.1%2B-informational)](https://www.rust-lang.org)
 
 <img src="/demo.gif" alt="Kimetsu demo: one-command setup, selftest, record a lesson, retrieve it by meaning" width="720" />
 
@@ -52,14 +52,15 @@ offline-capable.
 
 ```bash
 npm install -g kimetsu-ai
-kimetsu npm-flavor embeddings        # one-time: enable semantic retrieval
 cd /your/project
 kimetsu setup --host claude-code     # or: codex | openclaw | pi
 kimetsu doctor --selftest            # records a memory and retrieves it
 ```
 
-Other install paths (cargo, prebuilt archives) and host-wiring details are in
-**[the install guide](/docs/install)**.
+This installs the lean build for keyword retrieval, with no model download.
+For optional semantic retrieval, check the [npm compatibility requirements](/docs/install#npm)
+first. Other install paths (Cargo, prebuilt archives) and host-wiring details
+are in **[the install guide](/docs/install)**.
 
 ---
 
